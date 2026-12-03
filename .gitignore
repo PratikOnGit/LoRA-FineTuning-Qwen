@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Experiment tracking
+mlruns/
+
+# Trained adapters & eval outputs are large / regenerable.
+# Keep the structure but ignore the heavy artifacts.
+results/adapter/
+results/eval/*.json
+
+# HF / model caches
+*.safetensors
+qwen15_4bit/
+
+# Local env
+.venv/
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor-local settings
+.claude/

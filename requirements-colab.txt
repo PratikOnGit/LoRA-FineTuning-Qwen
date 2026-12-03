@@ -1,0 +1,12 @@
+# ---- COLAB (GPU) requirements for QLoRA training/eval ----
+# On Colab just run:  !pip install unsloth mlflow
+# Unsloth pulls compatible versions of transformers, trl, peft, bitsandbytes, accelerate, datasets.
+# This file documents the stack for reproducibility outside Colab.
+unsloth
+trl>=0.11
+peft>=0.11
+transformers>=4.44
+bitsandbytes>=0.43
+accelerate>=0.33
+datasets>=2.19
+mlflow>=2.14

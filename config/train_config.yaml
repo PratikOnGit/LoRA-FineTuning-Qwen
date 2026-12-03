@@ -1,0 +1,54 @@
+# ============================================================
+# Central config for the whole pipeline.
+# Every run should be reproducible from THIS FILE alone.
+# ============================================================
+
+project_name: "banking-intent-lora"
+seed: 42
+
+model:
+  # Swap to "Qwen/Qwen2.5-3B-Instruct" to try the 3B model (still fits free Colab T4 with QLoRA).
+  base_model: "Qwen/Qwen2.5-1.5B-Instruct"
+  max_seq_length: 1024
+  load_in_4bit: true          # QLoRA 4-bit quantization -> fits consumer/free GPU
+
+data:
+  dataset_name: "PolyAI/banking77"   # Hugging Face hub id (namespace/name required)
+  total_examples: 2000        # subsample size (spec: 500-2000). stratified by intent.
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  processed_dir: "data/processed"
+
+# LoRA hyperparameters (defaults = baseline config).
+# The sweep (Phase 2) varies rank / lr / epochs around these.
+lora:
+  r: 16                       # rank. start at 16. sweep: 8, 16, 32
+  alpha: 32                   # 2x rank (standard heuristic)
+  dropout: 0.05
+  target_modules:             # attention + MLP projections
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  learning_rate: 2.0e-4       # sweep: 1e-4, 2e-4, 5e-4
+  num_epochs: 3               # sweep: 1, 3, 5
+  per_device_batch_size: 8
+  grad_accum_steps: 2         # effective batch = 16
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  lr_scheduler: "cosine"
+  logging_steps: 10
+  eval_steps: 50              # validate every N steps
+  save_steps: 50
+  early_stopping_patience: 3  # stop if val loss doesn't improve for N evals
+  output_dir: "results/adapter"
+
+tracking:
+  backend: "mlflow"           # "mlflow" (free, local) or "wandb"
+  wandb_project: "banking-intent-lora"
